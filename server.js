@@ -68,7 +68,7 @@ function sendSms(payload) {
   return new Promise((resolve, reject) => {
     if (process.env.SKIP_TWILIO === 'true') {
       console.warn('SKIP_TWILIO flag enabled. SMS messages will not be sent.');
-      resolve();
+      reject(new Error('SMS delivery disabled.'));
       return;
     }
 
@@ -224,7 +224,8 @@ function handleContactRequest(req, res) {
     try {
       await sendSms(payload);
       sendJson(res, 200, {
-        message: 'Thanks! We just received your message via text.',
+        accepted: true,
+        message: 'Your request was accepted for text delivery.',
       });
     } catch (error) {
       console.error('Failed to send SMS', error);
