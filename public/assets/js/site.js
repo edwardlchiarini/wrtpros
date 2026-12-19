@@ -5,7 +5,7 @@
   const mapEl = document.getElementById("map");
   if (!mapEl) return;
   if (typeof L === 'undefined') {
-    mapEl.textContent = 'Serving Dallas and surrounding communities. Call to confirm service at your address.';
+    mapEl.textContent = 'Serving Dallas and surrounding communities. Text WRTPros to confirm service at your address.';
     return;
   }
 
@@ -18,7 +18,7 @@
   }).addTo(map);
 
   const hq = L.marker([32.9186, -96.7498]).addTo(map); // ~8312 Coral Dr area
-  hq.bindPopup("<b>WRTPros HQ</b><br>8312 Coral Dr, Dallas, TX 75243<br><a href='tel:+14697599659'>Call/Text 24/7</a>");
+  hq.bindPopup("<b>WRTPros HQ</b><br>8312 Coral Dr, Dallas, TX 75243<br><a href='sms:+14697599659'>Text WRTPros</a>");
 
   // Approximate 1 hour travel time radius (60 miles / 96.5 km) – adjust if you prefer.
   const radiusMeters = 96500;
@@ -31,7 +31,7 @@
     fillOpacity: 0.08
   }).addTo(map);
 
-  circle.bindPopup("<b>Typical Service Area</b><br>Approx. 1-hour radius from Dallas.<br>Extended areas available (additional travel rates may apply).");
+  circle.bindPopup("<b>Typical Service Area</b><br>Map shows an approximate 60-mile radius, not a measured drive time.<br>Text to confirm travel time and any extended-area charges.");
 
   // Fit bounds to circle and HQ
   const group = L.featureGroup([circle, hq]);
