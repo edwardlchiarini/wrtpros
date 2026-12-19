@@ -67,8 +67,9 @@ function buildSmsBody(payload) {
 function sendSms(payload) {
   return new Promise((resolve, reject) => {
     if (process.env.SKIP_TWILIO === 'true') {
-      console.warn('SKIP_TWILIO flag enabled. SMS messages will not be sent.');
-      resolve();
+      const error = new Error('SMS delivery disabled by configuration.');
+      error.code = 'DELIVERY_DISABLED';
+      reject(error);
       return;
     }
 
@@ -229,10 +230,13 @@ function handleContactRequest(req, res) {
     } catch (error) {
       console.error('Failed to send SMS', error);
       const statusCode =
+        error && error.code === 'DELIVERY_DISABLED' ? 503 :
         error && /Missing environment variable/.test(error.message) ? 500 : 502;
       sendJson(res, statusCode, {
         message:
-          statusCode === 500
+          statusCode === 503
+            ? 'Message delivery is temporarily unavailable. Please use the direct contact options.'
+            : statusCode === 500
             ? 'Configuration error: please contact the site administrator.'
             : 'We could not send your message right now. Please try again later.',
       });

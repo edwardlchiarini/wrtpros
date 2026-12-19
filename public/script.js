@@ -47,8 +47,8 @@
 
       const body = await response.json().catch(() => ({ message: '' }));
 
-      if (response.ok) {
-        statusEl.textContent = body.message || 'Thanks! We will text you shortly.';
+      if (response.ok && body && body.message === 'Thanks! We just received your message via text.') {
+        statusEl.textContent = 'Your request was accepted for delivery. For urgent service, text us directly.';
         statusEl.className = 'success';
         form.reset();
       } else {

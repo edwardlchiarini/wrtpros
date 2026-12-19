@@ -61,6 +61,18 @@ async function run() {
       );
     }
 
+    const disabledContact = await makeRequest(
+      { hostname: '127.0.0.1', port, path: '/api/contact', method: 'POST',
+        headers: { 'Content-Type': 'application/json' } },
+      JSON.stringify({ name: 'Synthetic QA', message: 'No real delivery requested' })
+    );
+    if (disabledContact.statusCode !== 503) {
+      throw new Error(`Disabled delivery must return 503, got ${disabledContact.statusCode}`);
+    }
+    if (/we just received/i.test(disabledContact.body)) {
+      throw new Error('Disabled delivery incorrectly reports success.');
+    }
+
     console.log('Smoke test passed.');
   } finally {
     server.close();
