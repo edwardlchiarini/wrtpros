@@ -70,5 +70,6 @@ if (process.argv.includes('--check')) {
   }
   fs.writeFileSync(path.join(dest, 'index.html'), out);
   fs.writeFileSync(path.join(dest, 'contact-received.html'), success);
+  require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, 'verify-netlify-static.js'), dest], { stdio: 'inherit' });
   console.log('Built dist-netlify. Do not publish before verifying source parity, billing, registered form, synthetic receipt and owner notification.');
 }
