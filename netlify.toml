@@ -1,0 +1,5 @@
+# Build the static Netlify site from repository source.
+# The generated directory must contain index.html at its root.
+[build]
+  command = "node scripts/build-netlify-static.js"
+  publish = "dist-netlify"
