@@ -6,6 +6,27 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const src = path.join(root, 'public');
 const dest = path.join(root, 'dist-netlify');
+
+// Never publish legacy PHP, the retired homepage interceptor or old hosting metadata.
+const excludedRootFiles = new Set(['contact.php', 'README.txt', 'CNAME', 'script.js']);
+function shouldCopy(sourcePath) {
+  const relative = path.relative(src, sourcePath);
+  if (!relative) return true;
+  return !excludedRootFiles.has(relative) && !/\.php$/i.test(relative);
+}
+function verifyCopyPolicy() {
+  for (const file of excludedRootFiles) {
+    if (shouldCopy(path.join(src, file))) throw new Error('Unexpected allowed legacy file: ' + file);
+  }
+  for (const file of ['index.html', 'assets/css/style.css', 'assets/images/logo.svg', 'assets/js/site.js', 'pages/gallery.html', 'handlehunt/index.html', 'handlehunt/app.js']) {
+    if (!shouldCopy(path.join(src, file)) || !fs.existsSync(path.join(src, file))) {
+      throw new Error('Missing required static source: ' + file);
+    }
+  }
+  if (shouldCopy(path.join(src, 'nested', 'example.PHP'))) throw new Error('PHP exclusion failed');
+}
+verifyCopyPolicy();
+
 function transform(html) {
   function replaceOne(input, before, after) {
     if (input.split(before).length !== 2) throw new Error("Unexpected source markup: " + before);
@@ -43,7 +64,10 @@ if (process.argv.includes('--check')) {
   console.log('Static form markup checks and fail-closed test passed. No files written.');
 } else {
   if (fs.existsSync(dest)) throw new Error('dist-netlify already exists; remove only the previous generated output before rebuilding.');
-  fs.cpSync(src, dest, { recursive: true, errorOnExist: true, force: false });
+  fs.cpSync(src, dest, { recursive: true, errorOnExist: true, force: false, filter: shouldCopy });
+  for (const file of excludedRootFiles) {
+    if (fs.existsSync(path.join(dest, file))) throw new Error('Unexpected legacy output: ' + file);
+  }
   fs.writeFileSync(path.join(dest, 'index.html'), out);
   fs.writeFileSync(path.join(dest, 'contact-received.html'), success);
   console.log('Built dist-netlify. Do not publish before verifying source parity, billing, registered form, synthetic receipt and owner notification.');
