@@ -48,12 +48,12 @@ function verify(out, success) {
   assert(form.includes('netlify-honeypot="bot-field"')&&form.includes('name="bot-field"'),"matching honeypot");
   for(const field of ["name","phone","email","service","message"])assert(form.includes('name="'+field+'"'),"missing "+field);
   assert(!out.includes('src="script.js"')&&!form.includes('/api/contact'),"old API interceptor removed");
-  assert(form.includes("sms:+14697599659")&&form.includes("mailto:edwardlchiarini@gmail.com"),"direct fallbacks");
+  assert(form.includes("sms:+12149787488")&&form.includes("mailto:edwardlchiarini@gmail.com"),"direct fallbacks");
   assert(form.includes("Holiday Light Installation"),"holiday service");
-  assert(success.includes('name="robots" content="noindex"')&&success.includes("sms:+14697599659"),"confirmation page");
+  assert(success.includes('name="robots" content="noindex"')&&success.includes("sms:+12149787488"),"confirmation page");
   assert(form.includes("Please do not enter policy numbers"),"data minimization");
 }
-const success = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Service request | WRTPros</title><link rel=\"stylesheet\" href=\"/assets/css/style.css\"></head>\n<body><main class=\"container\"><section class=\"card hero-card\" style=\"margin:2rem auto;padding:2rem;max-width:42rem\"><h1>Thank you for your service request</h1><p>For urgent water damage or if you do not receive a response, text WRTPros directly. This page does not confirm that a technician has been dispatched.</p><p><a class=\"btn primary\" href=\"sms:+14697599659\">Text WRTPros</a> <a class=\"btn\" href=\"/#contact\">Return to contact page</a></p></section></main></body></html>\n";
+const success = "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Service request | WRTPros</title><link rel=\"stylesheet\" href=\"/assets/css/style.css\"></head>\n<body><main class=\"container\"><section class=\"card hero-card\" style=\"margin:2rem auto;padding:2rem;max-width:42rem\"><h1>Thank you for your service request</h1><p>For urgent water damage or if you do not receive a response, text WRTPros directly. This page does not confirm that a technician has been dispatched.</p><p><a class=\"btn primary\" href=\"sms:+12149787488\">Text WRTPros</a> <a class=\"btn\" href=\"/#contact\">Return to contact page</a></p></section></main></body></html>\n";
 const html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 const out = transform(html);
 verify(out, success);
