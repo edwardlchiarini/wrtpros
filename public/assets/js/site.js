@@ -18,7 +18,7 @@
   }).addTo(map);
 
   const hq = L.marker([32.9186, -96.7498]).addTo(map); // ~8312 Coral Dr area
-  hq.bindPopup("<b>WRTPros HQ</b><br>8312 Coral Dr, Dallas, TX 75243<br><a href='sms:+14697599659'>Text WRTPros</a>");
+  hq.bindPopup("<b>WRTPros HQ</b><br>8312 Coral Dr, Dallas, TX 75243<br><a href='sms:+12149787488'>Text WRTPros</a>");
 
   // Approximate 1 hour travel time radius (60 miles / 96.5 km) – adjust if you prefer.
   const radiusMeters = 96500;
