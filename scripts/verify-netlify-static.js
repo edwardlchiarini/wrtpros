@@ -2,9 +2,25 @@
 // Usage: node scripts/verify-netlify-static.js [output-directory]
 const fs = require("node:fs");
 const path = require("node:path");
+function verifyLeadDestinations(docs) {
+  const issues=[];
+  const pages=["index.html","pages/gallery.html","xmas/index.html","contact-received.html"];
+  const expectedEmail="edwardlchiarini@gmail.com";
+  const expectedSms="+14697599659";
+  for(const page of pages){
+    const html=docs[page]||"";
+    const emails=[...html.matchAll(/\bhref\s*=\s*["']mailto:([^"'?]+)(?:\?[^"']*)?["']/gi)].map(m=>m[1].toLowerCase());
+    const sms=[...html.matchAll(/\bhref\s*=\s*["']sms:([^"'?]+)(?:\?[^"']*)?["']/gi)].map(m=>m[1]);
+    if(page!=="contact-received.html"&&!emails.includes(expectedEmail))issues.push(page+": missing approved email fallback");
+    if(emails.some(email=>email!==expectedEmail))issues.push(page+": unexpected email destination");
+    if(!sms.includes(expectedSms))issues.push(page+": missing existing SMS fallback");
+    if(sms.some(number=>number!==expectedSms))issues.push(page+": unexpected SMS destination");
+  }
+  return issues;
+}
 function validateStatic(names, docs) {
   const files = new Set(names);
-  const issues = [];
+  const issues = verifyLeadDestinations(docs);
   let links = 0, anchors = 0, sitemapEntries = 0;
   const origin = "https://wrtpros.com";
   const required = ["index.html","xmas/index.html","pages/gallery.html","handlehunt/index.html","handlehunt/app.js","handlehunt/styles.css","assets/css/style.css","assets/images/logo.svg","assets/js/site.js","contact-received.html","robots.txt","sitemap.xml"];
