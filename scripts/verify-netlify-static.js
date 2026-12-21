@@ -6,16 +6,24 @@ function verifyLeadDestinations(docs) {
   const issues=[];
   const pages=["index.html","pages/gallery.html","xmas/index.html","contact-received.html"];
   const expectedEmail="edwardlchiarini@gmail.com";
-  const expectedSms="+14697599659";
+  const expectedSms="+12149787488";
   for(const page of pages){
     const html=docs[page]||"";
     const emails=[...html.matchAll(/\bhref\s*=\s*["']mailto:([^"'?]+)(?:\?[^"']*)?["']/gi)].map(m=>m[1].toLowerCase());
     const sms=[...html.matchAll(/\bhref\s*=\s*["']sms:([^"'?]+)(?:\?[^"']*)?["']/gi)].map(m=>m[1]);
     if(page!=="contact-received.html"&&!emails.includes(expectedEmail))issues.push(page+": missing approved email fallback");
     if(emails.some(email=>email!==expectedEmail))issues.push(page+": unexpected email destination");
-    if(!sms.includes(expectedSms))issues.push(page+": missing existing SMS fallback");
-    if(sms.some(number=>number!==expectedSms))issues.push(page+": unexpected SMS destination");
+    // Holiday SMS is not approved independently; use existing email fallback in draft.
+    if(page==="xmas/index.html"){
+      if(sms.length)issues.push(page+": SMS destination requires separate approval");
+    }else{
+      if(!sms.includes(expectedSms))issues.push(page+": missing approved SMS fallback");
+      if(sms.some(number=>number!==expectedSms))issues.push(page+": unexpected SMS destination");
+    }
   }
+  const mapScript=docs["assets/js/site.js"]||"";
+  const mapSms=[...mapScript.matchAll(/sms:([+\d]+)/g)].map(m=>m[1]);
+  if(!mapSms.length||mapSms.some(number=>number!==expectedSms))issues.push("assets/js/site.js: missing or unexpected map SMS destination");
   return issues;
 }
 function validateStatic(names, docs) {
@@ -98,7 +106,7 @@ function main() {
       else if(item.isFile()){
         const name=path.relative(root,full).split(path.sep).join("/");
         names.push(name);
-        if(/\.(html|xml|txt)$/i.test(name))docs[name]=fs.readFileSync(full,"utf8");
+        if(/\.(html|xml|txt)$/i.test(name)||name==="assets/js/site.js")docs[name]=fs.readFileSync(full,"utf8");
       }
     }
   }
