@@ -49,6 +49,12 @@ function verify(out, success) {
   for(const field of ["name","phone","email","service","message"])assert(form.includes('name="'+field+'"'),"missing "+field);
   assert(!out.includes('src="script.js"')&&!form.includes('/api/contact'),"old API interceptor removed");
   assert(form.includes("sms:+12149787488")&&form.includes("mailto:edwardlchiarini@gmail.com"),"direct fallbacks");
+  assert(form.includes("<option>Hardwood Repair / Refinishing</option>"),"hardwood service");
+  const organizations = [...out.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(match => JSON.parse(match[1])).filter(value => value["@type"] === "Organization");
+  assert(organizations.length === 1 && organizations[0].name === "WRTPros" &&
+    organizations[0].url === "https://wrtpros.com/" &&
+    organizations[0].telephone === "+1-214-978-7488","organization identity and contact");
   assert(form.includes("Holiday Light Installation"),"holiday service");
   assert(success.includes('name="robots" content="noindex"')&&success.includes("sms:+12149787488"),"confirmation page");
   assert(form.includes("Please do not enter policy numbers"),"data minimization");
