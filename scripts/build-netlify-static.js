@@ -34,7 +34,13 @@ function transform(html) {
   }
   let out=replaceOne(html,'<form id="contact-form" class="form" method="POST" action="/api/contact">','<form id="contact-form" class="form" name="wrtpros-service-request" method="POST" action="/contact-received.html" data-netlify="true" netlify-honeypot="bot-field">\n        <input type="hidden" name="form-name" value="wrtpros-service-request">\n        <div hidden><label>Leave this field blank <input name="bot-field" tabindex="-1" autocomplete="off"></label></div>');
   out=replaceOne(out,'<option>Design-Build Fabrication</option>','<option>Design-Build Fabrication</option>\n            <option>Holiday Light Installation</option>');
-  out=replaceOne(out,'Address, what happened, when it occurred, and any claim info if available.','City or ZIP, what happened, and when. Please do not enter policy numbers or sensitive information.');
+  // Accept the current safer source and the legacy source during transition; reject ambiguous or missing markup.
+  const oldPlaceholder = 'Address, what happened, when it occurred, and any claim info if available.';
+  const safePlaceholder = 'City or ZIP, what happened, and when. Please do not enter policy numbers or sensitive information.';
+  const oldCount = out.split(oldPlaceholder).length - 1;
+  const safeCount = out.split(safePlaceholder).length - 1;
+  if (oldCount === 1 && safeCount === 0) out = replaceOne(out, oldPlaceholder, safePlaceholder);
+  else if (oldCount !== 0 || safeCount !== 1) throw new Error('Unexpected contact placeholder markup');
   out=replaceOne(out,'<script src="script.js"></script>','<!-- Native Netlify form: do not intercept the browser POST with the Node/SMS script. -->');
   out=replaceOne(out,'<p id="form-status" role="status" aria-live="polite" style="grid-column:1/-1"></p>','<p class="small" style="grid-column:1/-1">For urgent service, text us directly. This form is for service requests, not an emergency dispatch guarantee.</p>');
   return replaceOne(out,'<a id="email-fallback" class="btn" href="mailto:edwardlchiarini@gmail.com" hidden>Open request in your email app</a>','<a class="btn" href="mailto:edwardlchiarini@gmail.com">Open your email app instead</a>');
