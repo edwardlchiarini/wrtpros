@@ -52,18 +52,14 @@
         statusEl.className = 'success';
         form.reset();
       } else {
-        statusEl.textContent =
-          body.message || 'Something went wrong. Please call us directly or try again later.';
         statusEl.className = 'error';
-        statusEl.textContent = 'Your request was not sent. Please call, text, or use the email button below.';
+        statusEl.textContent = 'Your request was not confirmed. For urgent service, text us directly, or use the email button below for non-urgent requests.';
         if (fallback) fallback.hidden = false;
       }
     } catch (error) {
-      statusEl.textContent =
-        'We could not send your message right now. Please try again later.';
       statusEl.className = 'error';
+      statusEl.textContent = 'Your request was not confirmed. For urgent service, text us directly, or use the email button below for non-urgent requests.';
       if (fallback) fallback.hidden = false;
-      statusEl.textContent = 'Your request was not sent. Please call, text, or use the email button below.';
     } finally {
       if (submit) submit.disabled = false;
     }
