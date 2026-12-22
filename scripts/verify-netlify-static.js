@@ -26,6 +26,9 @@ function verifyLeadDestinations(docs) {
   if(!mapSms.length||mapSms.some(number=>number!==expectedSms))issues.push("assets/js/site.js: missing or unexpected map SMS destination");
   return issues;
 }
+function isExplicitHomeIndex(raw,dest) {
+  return dest?.file === "index.html" && /(?:^|\/)index\.html$/i.test(raw.trim().split(/[?#]/,1)[0]);
+}
 function validateStatic(names, docs) {
   const files = new Set(names);
   const issues = verifyLeadDestinations(docs);
@@ -65,6 +68,7 @@ function validateStatic(names, docs) {
   for(const [file,html] of Object.entries(docs))if(file.endsWith(".html")){
     for(const m of html.matchAll(/\s+(?:href|src|action)\s*=\s*["']([^"']+)["']/gi)){
       const dest=resolve(file,m[1]);if(!dest)continue;links++;
+      if(/^\s+href\s*=/i.test(m[0]) && isExplicitHomeIndex(m[1],dest))issues.push(file+": noncanonical homepage link "+m[1]+"; use / instead");
       if(!files.has(dest.file))issues.push(file+": missing "+m[1]+" -> "+dest.file);
       else if(dest.hash&&dest.file.endsWith(".html")){
         anchors++;
