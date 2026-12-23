@@ -1,0 +1,5 @@
+# Temporary recovery aliases; convert to permanent only after content parity review.
+/gallery /pages/gallery.html 302
+/gallery.html /pages/gallery.html 302
+/site / 302
+/site/index.html / 302
