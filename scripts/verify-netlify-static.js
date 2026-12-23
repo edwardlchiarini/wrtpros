@@ -29,12 +29,29 @@ function verifyLeadDestinations(docs) {
 function isExplicitHomeIndex(raw,dest) {
   return dest?.file === "index.html" && /(?:^|\/)index\.html$/i.test(raw.trim().split(/[?#]/,1)[0]);
 }
+function verifyRecoveryRedirects(files, raw) {
+  const issues = [];
+  const expected = new Map([["/gallery","/pages/gallery.html"],["/gallery.html","/pages/gallery.html"],["/site","/"],["/site/index.html","/"]]);
+  const seen = new Set();
+  for (const line of raw.split(/\r?\n/)) {
+    const rule = line.trim();
+    if (!rule || rule.startsWith("#")) continue;
+    const [from,to,status,...extra] = rule.split(/\s+/);
+    if (!expected.has(from) || seen.has(from) || expected.get(from) !== to || status !== "302" || extra.length) {
+      issues.push("Unexpected or duplicate recovery redirect: " + rule);
+    }
+    seen.add(from);
+  }
+  for (const from of expected.keys()) if (!seen.has(from)) issues.push("Missing recovery redirect: " + from);
+  if (files.has("site/index.html")) issues.push("Legacy nested homepage present; publish the built root directory only");
+  return issues;
+}
 function validateStatic(names, docs) {
   const files = new Set(names);
-  const issues = verifyLeadDestinations(docs);
+  const issues = [...verifyLeadDestinations(docs), ...verifyRecoveryRedirects(files, docs["_redirects"] || "")];
   let links = 0, anchors = 0, sitemapEntries = 0;
   const origin = "https://wrtpros.com";
-  const required = ["index.html","xmas/index.html","pages/gallery.html","handlehunt/index.html","handlehunt/app.js","handlehunt/styles.css","assets/css/style.css","assets/images/logo.svg","assets/js/site.js","contact-received.html","robots.txt","sitemap.xml"];
+  const required = ["_redirects","index.html","xmas/index.html","pages/gallery.html","handlehunt/index.html","handlehunt/app.js","handlehunt/styles.css","assets/css/style.css","assets/images/logo.svg","assets/js/site.js","contact-received.html","robots.txt","sitemap.xml"];
   for (const file of required) if (!files.has(file)) issues.push("Missing required file: " + file);
   for (const file of files) if (["CNAME","README.txt","script.js"].includes(file)||/\.php$/i.test(file)) issues.push("Legacy file present: "+file);
   const ids = {};
@@ -110,7 +127,7 @@ function main() {
       else if(item.isFile()){
         const name=path.relative(root,full).split(path.sep).join("/");
         names.push(name);
-        if(/\.(html|xml|txt)$/i.test(name)||name==="assets/js/site.js")docs[name]=fs.readFileSync(full,"utf8");
+        if(/\.(html|xml|txt)$/i.test(name)||name==="assets/js/site.js"||name==="_redirects")docs[name]=fs.readFileSync(full,"utf8");
       }
     }
   }
